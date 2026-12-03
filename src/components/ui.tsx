@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { HeatLevel } from '../lib/stats';
 import { addDays, dayKey, formatDateShort, formatDuration, startOfDay } from '../lib/time';
+import { useT } from '../i18n';
 
 export const colorVar = (color: string) => ({ '--c': color }) as CSSProperties;
 
@@ -27,10 +28,11 @@ export function ProgressBar({ value, color }: { value: number; color: string }) 
 }
 
 export function TopBar(props: { title?: string; onBack?(): void; right?: ReactNode }) {
+  const t = useT();
   return (
     <div className="topbar">
       {props.onBack ? (
-        <button className="icon-btn" onClick={props.onBack} aria-label="Назад">
+        <button className="icon-btn" onClick={props.onBack} aria-label={t.back}>
           ‹
         </button>
       ) : (
@@ -50,6 +52,7 @@ export function Heatmap(props: {
   level(sec: number): HeatLevel;
   color: string;
 }) {
+  const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = scroller.current;
@@ -84,11 +87,11 @@ export function Heatmap(props: {
         </div>
       </div>
       <div className="heatmap-legend">
-        меньше <span className="cell l0" />
+        {t.less} <span className="cell l0" />
         <span className="cell l1" style={colorVar(props.color)} />
         <span className="cell l2" style={colorVar(props.color)} />
         <span className="cell l3" style={colorVar(props.color)} />
-        <span className="cell l4" style={colorVar(props.color)} /> больше
+        <span className="cell l4" style={colorVar(props.color)} /> {t.more}
       </div>
     </div>
   );

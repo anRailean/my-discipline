@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store';
 import { dayKey } from '../lib/time';
+import { LANGS } from '../lib/lang';
+import { changeLanguage, useLang, useT } from '../i18n';
+
+type ImportStatus = { ok: true } | { ok: false; error: string };
 
 export function SettingsPage() {
+  const t = useT();
+  const lang = useLang();
   const store = useStore();
   const fileInput = useRef<HTMLInputElement>(null);
   const [persisted, setPersisted] = useState<boolean | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [status, setStatus] = useState<ImportStatus | null>(null);
 
   useEffect(() => {
     navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null));
@@ -36,11 +42,11 @@ export function SettingsPage() {
   const doImport = async (f: File) => {
     try {
       const parsed = JSON.parse(await f.text());
-      if (!confirm('Заменить ВСЕ текущие данные данными из файла?')) return;
+      if (!confirm(t.confirmImport)) return;
       store.importData(parsed);
-      setMsg('Данные восстановлены ✓');
+      setStatus({ ok: true });
     } catch (e) {
-      setMsg('Ошибка импорта: ' + (e as Error).message);
+      setStatus({ ok: false, error: (e as Error).message });
     }
   };
 
@@ -49,22 +55,36 @@ export function SettingsPage() {
   return (
     <div className="page">
       <header className="home-header">
-        <h1>Настройки</h1>
+        <h1>{t.settings}</h1>
       </header>
 
       <section>
-        <h2 className="section-title">Бэкап</h2>
+        <h2 className="section-title">{t.language}</h2>
         <div className="card">
-          <p className="muted small">
-            Все данные хранятся только на этом телефоне. Время от времени сохраняй бэкап в «Файлы» или iCloud — если
-            удалить иконку приложения, данные пропадут.
-          </p>
+          <div className="chips">
+            {LANGS.map((l) => (
+              <button
+                key={l.code}
+                className={'chip' + (lang === l.code ? ' active' : '')}
+                onClick={() => changeLanguage(l.code)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="section-title">{t.backup}</h2>
+        <div className="card">
+          <p className="muted small">{t.backupHint}</p>
           <div className="row-gap wrap">
             <button className="btn primary" onClick={doExport}>
-              Экспорт в JSON
+              {t.exportJson}
             </button>
             <button className="btn ghost" onClick={() => fileInput.current?.click()}>
-              Импорт из файла
+              {t.importFile}
             </button>
           </div>
           <input
@@ -78,33 +98,33 @@ export function SettingsPage() {
               e.target.value = '';
             }}
           />
-          {msg && <p className="small">{msg}</p>}
+          {status && <p className="small">{status.ok ? t.importDone : t.importError(status.error)}</p>}
         </div>
       </section>
 
       <section>
-        <h2 className="section-title">Данные</h2>
+        <h2 className="section-title">{t.dataSection}</h2>
         <div className="card">
           <div className="row-between">
-            <span>Занятий</span>
+            <span>{t.activitiesCount}</span>
             <b>{activities.length}</b>
           </div>
           <div className="row-between">
-            <span>Сессий</span>
+            <span>{t.sessions}</span>
             <b>{sessions.length}</b>
           </div>
           <div className="row-between">
-            <span>Целей</span>
+            <span>{t.goalsCount}</span>
             <b>{goals.length}</b>
           </div>
           <div className="row-between">
-            <span>Защищённое хранилище</span>
-            <b>{persisted === null ? '—' : persisted ? 'да' : 'нет'}</b>
+            <span>{t.persistentStorage}</span>
+            <b>{persisted === null ? '—' : persisted ? t.yes : t.no}</b>
           </div>
         </div>
       </section>
 
-      <p className="muted small center">Level Up v0.1 · личная версия</p>
+      <p className="muted small center">{t.versionLine}</p>
     </div>
   );
 }

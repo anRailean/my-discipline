@@ -4,8 +4,10 @@ import { dayKey, formatClock, formatDateLong, formatDuration, formatHours } from
 import { colorVar, ProgressBar } from '../components/ui';
 import { useTimerControls } from '../components/useTimerControls';
 import type { Nav } from '../App';
+import { useT } from '../i18n';
 
 export function Home({ nav }: { nav: Nav }) {
+  const t = useT();
   const { data } = useStore();
   const timer = useTimerControls();
   const now = useNow(!!data.activeTimer);
@@ -35,9 +37,9 @@ export function Home({ nav }: { nav: Nav }) {
       <header className="home-header">
         <div>
           <div className="muted small">{formatDateLong(new Date(now))}</div>
-          <h1>Сегодня</h1>
+          <h1>{t.today}</h1>
         </div>
-        <button className="icon-btn add" onClick={() => nav.push({ name: 'edit' })} aria-label="Добавить занятие">
+        <button className="icon-btn add" onClick={() => nav.push({ name: 'edit' })} aria-label={t.addActivity}>
           +
         </button>
       </header>
@@ -46,9 +48,9 @@ export function Home({ nav }: { nav: Nav }) {
         <div className="day-summary">
           <div className="day-summary-main">
             <span className="big">{doneCount}</span>
-            <span className="muted"> / {activities.length} дейликов выполнено</span>
+            <span className="muted">{t.dailiesDone(activities.length)}</span>
           </div>
-          <div className="muted small">Всего сегодня: {formatDuration(todayTotal)}</div>
+          <div className="muted small">{t.totalToday(formatDuration(todayTotal))}</div>
           <ProgressBar value={activities.length ? doneCount / activities.length : 0} color="#f2c14e" />
         </div>
       )}
@@ -63,7 +65,7 @@ export function Home({ nav }: { nav: Nav }) {
             <span className="clock">{formatClock(runningSec)}</span>
           </button>
           <button className="btn stop" onClick={timer.stop}>
-            Стоп
+            {t.stop}
           </button>
         </div>
       )}
@@ -71,12 +73,10 @@ export function Home({ nav }: { nav: Nav }) {
       {activities.length === 0 ? (
         <div className="empty">
           <div className="empty-emoji">🗡️</div>
-          <h2>Начни своё приключение</h2>
-          <p className="muted">
-            Добавь первое ежедневное занятие и минимум в день. Например, «Пианино — 20 минут».
-          </p>
+          <h2>{t.emptyTitle}</h2>
+          <p className="muted">{t.emptyText}</p>
           <button className="btn primary" onClick={() => nav.push({ name: 'edit' })}>
-            Добавить занятие
+            {t.addActivity}
           </button>
         </div>
       ) : (
@@ -101,7 +101,7 @@ export function Home({ nav }: { nav: Nav }) {
                   <div className="activity-meta">
                     <span>
                       {formatDuration(today)}
-                      {minSec > 0 && <span className="muted"> / {a.dailyMinMinutes} мин</span>}
+                      {minSec > 0 && <span className="muted"> / {t.minShort(a.dailyMinMinutes)}</span>}
                     </span>
                     <span className="muted">
                       {streak.current > 0 && <>🔥 {streak.current} · </>}
@@ -111,7 +111,7 @@ export function Home({ nav }: { nav: Nav }) {
                 </div>
                 <button
                   className={'play-btn' + (isRunning ? ' running' : '')}
-                  aria-label={isRunning ? 'Остановить' : 'Запустить таймер'}
+                  aria-label={isRunning ? t.stopTimer : t.startTimer}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (isRunning) timer.stop();

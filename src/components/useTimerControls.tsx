@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useStore } from '../store';
 import { formatDuration } from '../lib/time';
 import { Modal } from './ui';
+import { useT } from '../i18n';
 
 /** Если таймер шёл дольше — спрашиваем, не забыл ли выключить */
 const LONG_SESSION_SEC = 2 * 3600;
 
 export function useTimerControls() {
+  const t = useT();
   const { data, startTimer, stopTimer, cancelTimer } = useStore();
   const [pendingSec, setPendingSec] = useState<number | null>(null);
   const [minutes, setMinutes] = useState('');
@@ -16,7 +18,7 @@ export function useTimerControls() {
     if (active && active.activityId !== activityId) {
       const other = data.activities.find((a) => a.id === active.activityId);
       const next = data.activities.find((a) => a.id === activityId);
-      const ok = confirm(`Сейчас идёт таймер «${other?.name ?? '?'}». Остановить его и запустить «${next?.name ?? '?'}»?`);
+      const ok = confirm(t.confirmSwitchTimer(other?.name ?? '?', next?.name ?? '?'));
       if (!ok) return;
     }
     startTimer(activityId);
@@ -37,13 +39,12 @@ export function useTimerControls() {
   const mins = Number(minutes.replace(',', '.'));
 
   const modal = (
-    <Modal open={pendingSec !== null} title="Долгая сессия" onClose={close}>
+    <Modal open={pendingSec !== null} title={t.longSession} onClose={close}>
       <p className="muted">
-        Таймер шёл {formatDuration(pendingSec ?? 0)}. Если забыл его выключить — поправь, сколько реально
-        занимался.
+        {t.longSessionText(formatDuration(pendingSec ?? 0))}
       </p>
       <label className="field">
-        <span>Минут</span>
+        <span>{t.minutes}</span>
         <input inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
       </label>
       <div className="sheet-actions">
@@ -55,21 +56,21 @@ export function useTimerControls() {
             close();
           }}
         >
-          Сохранить
+          {t.save}
         </button>
         <button
           className="btn danger-ghost"
           onClick={() => {
-            if (confirm('Удалить эту сессию без сохранения?')) {
+            if (confirm(t.confirmDiscardSession)) {
               cancelTimer();
               close();
             }
           }}
         >
-          Не сохранять
+          {t.discardSession}
         </button>
         <button className="btn ghost" onClick={close}>
-          Таймер пусть идёт
+          {t.keepRunning}
         </button>
       </div>
     </Modal>

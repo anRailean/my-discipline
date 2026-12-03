@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { Activity, AppData, ExportFile, Goal, Session } from './types';
 import { db, uid } from './lib/db';
 import { dayKey, parseDayKey } from './lib/time';
+import { tr, useT } from './i18n';
 
 /** Сессии короче этого не сохраняются (случайный старт/стоп) */
 const MIN_SESSION_SEC = 30;
@@ -26,10 +27,11 @@ const StoreCtx = createContext<Store | null>(null);
 
 function report(err: unknown) {
   console.error(err);
-  alert('Не удалось сохранить данные: ' + String(err));
+  alert(tr().saveFailed(String(err)));
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const t = useT();
   const [data, setData] = useState<AppData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const ref = useRef<AppData | null>(null);
@@ -45,8 +47,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     navigator.storage?.persist?.().catch(() => {});
   }, []);
 
-  if (loadError) return <div className="fatal">Ошибка загрузки данных: {loadError}</div>;
-  if (!data) return <div className="fatal">Загрузка…</div>;
+  if (loadError) return <div className="fatal">{t.loadFailed(loadError)}</div>;
+  if (!data) return <div className="fatal">{t.loading}</div>;
 
   const cur = () => ref.current!;
   const commit = (next: AppData) => {
@@ -189,7 +191,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         Array.isArray(f.data.activities) &&
         Array.isArray(f.data.sessions) &&
         Array.isArray(f.data.goals);
-      if (!ok) throw new Error('Это не файл бэкапа Level Up');
+      if (!ok) throw new Error(tr().notBackupFile);
       const next: AppData = {
         activities: [...f.data!.activities].sort((a, b) => a.createdAt - b.createdAt),
         sessions: [...f.data!.sessions].sort((a, b) => a.start - b.start),
@@ -206,7 +208,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
 export function useStore(): Store {
   const s = useContext(StoreCtx);
-  if (!s) throw new Error('useStore вне StoreProvider');
+  if (!s) throw new Error('useStore must be used inside StoreProvider');
   return s;
 }
 

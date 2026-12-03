@@ -4,6 +4,7 @@ import { ActivityPage } from './pages/ActivityPage';
 import { ActivityForm } from './pages/ActivityForm';
 import { StatsPage } from './pages/StatsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { useT } from './i18n';
 
 export type Screen =
   | { name: 'home' }
@@ -21,6 +22,7 @@ export interface Nav {
 }
 
 export function App() {
+  const t = useT();
   const [stack, setStack] = useState<Screen[]>([{ name: 'home' }]);
   const screen = stack[stack.length - 1];
 
@@ -55,9 +57,9 @@ export function App() {
         <nav className="tabbar">
           {(
             [
-              ['home', '⚔️', 'Сегодня'],
-              ['stats', '📊', 'Статистика'],
-              ['settings', '⚙️', 'Настройки'],
+              ['home', '⚔️', t.today],
+              ['stats', '📊', t.stats],
+              ['settings', '⚙️', t.settings],
             ] as const
           ).map(([t, icon, label]) => (
             <button key={t} className={'tab' + (screen.name === t ? ' active' : '')} onClick={() => openTab(t)}>

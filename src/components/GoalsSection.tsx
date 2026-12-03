@@ -4,9 +4,11 @@ import { uid } from '../lib/db';
 import { formatDateShort } from '../lib/time';
 import type { Goal } from '../types';
 import { ProgressBar } from './ui';
+import { useT } from '../i18n';
 
 /** Опциональные цели-квесты внутри занятия */
 export function GoalsSection({ activityId, color }: { activityId: string; color: string }) {
+  const t = useT();
   const { data, saveGoal } = useStore();
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState('');
@@ -27,10 +29,10 @@ export function GoalsSection({ activityId, color }: { activityId: string; color:
   return (
     <section>
       <div className="row-between">
-        <h2 className="section-title">Цели</h2>
+        <h2 className="section-title">{t.goals}</h2>
         {!adding && (
           <button className="text-btn" onClick={() => setAdding(true)}>
-            + Новая цель
+            {t.newGoal}
           </button>
         )}
       </div>
@@ -39,17 +41,17 @@ export function GoalsSection({ activityId, color }: { activityId: string; color:
         <div className="card inline-form">
           <input
             autoFocus
-            placeholder="Например: выучить «River Flows in You»"
+            placeholder={t.goalPlaceholder}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && create()}
           />
           <div className="row-gap">
             <button className="btn primary small" onClick={create} disabled={!title.trim()}>
-              Создать
+              {t.create}
             </button>
             <button className="btn ghost small" onClick={() => setAdding(false)}>
-              Отмена
+              {t.cancel}
             </button>
           </div>
         </div>
@@ -57,7 +59,7 @@ export function GoalsSection({ activityId, color }: { activityId: string; color:
 
       {active.length === 0 && !adding && (
         <p className="muted small">
-          Необязательно. Большую цель можно разбить на шаги-квесты и отмечать их по мере прохождения.
+          {t.goalsHint}
         </p>
       )}
 
@@ -68,7 +70,7 @@ export function GoalsSection({ activityId, color }: { activityId: string; color:
       {done.length > 0 && (
         <>
           <button className="text-btn" onClick={() => setShowDone(!showDone)}>
-            🏆 Выполненные цели ({done.length}) {showDone ? '▴' : '▾'}
+            {t.completedGoals(done.length)} {showDone ? '▴' : '▾'}
           </button>
           {showDone && done.map((g) => <GoalCard key={g.id} goal={g} color={color} />)}
         </>
@@ -78,6 +80,7 @@ export function GoalsSection({ activityId, color }: { activityId: string; color:
 }
 
 function GoalCard({ goal, color }: { goal: Goal; color: string }) {
+  const t = useT();
   const { saveGoal, deleteGoal } = useStore();
   const [step, setStep] = useState('');
   const [open, setOpen] = useState(!goal.completedAt);
@@ -125,7 +128,7 @@ function GoalCard({ goal, color }: { goal: Goal; color: string }) {
                 <input type="checkbox" checked={s.done} onChange={() => toggle(s.id)} />
                 <span>{s.title}</span>
               </label>
-              <button className="icon-btn small" aria-label="Удалить шаг" onClick={() => removeStep(s.id)}>
+              <button className="icon-btn small" aria-label={t.deleteStep} onClick={() => removeStep(s.id)}>
                 ✕
               </button>
             </div>
@@ -134,7 +137,7 @@ function GoalCard({ goal, color }: { goal: Goal; color: string }) {
           {!goal.completedAt && (
             <div className="add-step">
               <input
-                placeholder="Новый шаг…"
+                placeholder={t.newStep}
                 value={step}
                 onChange={(e) => setStep(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addStep()}
@@ -148,9 +151,9 @@ function GoalCard({ goal, color }: { goal: Goal; color: string }) {
           <div className="row-gap goal-actions">
             {goal.completedAt ? (
               <>
-                <span className="muted small">Выполнена {formatDateShort(goal.completedAt)}</span>
+                <span className="muted small">{t.completedOn(formatDateShort(goal.completedAt))}</span>
                 <button className="text-btn" onClick={() => saveGoal({ ...goal, completedAt: undefined })}>
-                  Вернуть в работу
+                  {t.reopenGoal}
                 </button>
               </>
             ) : (
@@ -158,14 +161,14 @@ function GoalCard({ goal, color }: { goal: Goal; color: string }) {
                 className={'btn small ' + (allDone ? 'primary' : 'ghost')}
                 onClick={() => saveGoal({ ...goal, completedAt: Date.now() })}
               >
-                🏆 Цель выполнена
+                {t.markGoalDone}
               </button>
             )}
             <button
               className="text-btn danger"
-              onClick={() => confirm(`Удалить цель «${goal.title}»?`) && deleteGoal(goal.id)}
+              onClick={() => confirm(t.confirmDeleteGoal(goal.title)) && deleteGoal(goal.id)}
             >
-              Удалить
+              {t.delete}
             </button>
           </div>
         </div>
