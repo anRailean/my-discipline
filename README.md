@@ -1,6 +1,6 @@
 # Level Up — personal edition (PWA)
 
-An RPG-style tracker for daily practice: a daily minimum, a timer, accumulated hours (like the playtime counter in Steam), streaks, an activity heatmap, optional quest-like goals, and yearly statistics ("seasons").
+An RPG-style tracker for daily practice: a daily minimum, a timer, accumulated hours (like the playtime counter in Steam), streaks, an activity heatmap, optional quest-like goals, yearly scopes, and yearly statistics ("seasons").
 
 Stack: React 19 + TypeScript + Vite. No backend: all data is stored in IndexedDB on the phone.
 
@@ -51,11 +51,21 @@ After a code update, close the app (swipe it away in the app switcher) and open 
 - To restore: **Settings → Import from file** (this replaces all current data).
 - The Home Screen app and the same site opened in regular Safari use separate storage.
 
+## Year scopes
+
+The 🎯 **Scopes** tab holds what you want to reach by the end of a year. Each scope has:
+
+- a **name**, e.g. "Vocal range" or "Digital piano";
+- the **scope** itself, the final target, e.g. "C (2nd octave)" or "Buy it";
+- the **current state**, free text you update during the year, e.g. "A (1st octave)" → "B (1st octave)", or "10$ / 1000$" → "250$ / 1000$".
+
+Every update is kept with its date, so expanding a scope shows how you got there. When you reach it, mark it **Achieved**. Scopes belong to a year: the tab shows the current season and the next year, so you can plan ahead.
+
 ## How it works
 
 ```
 src/
-  types.ts               models: Activity, Session, Goal, ActiveTimer
+  types.ts               models: Activity, Session, Goal, Scope, ActiveTimer
   store.tsx              app state + persistence to IndexedDB
   lib/db.ts              dependency-free IndexedDB wrapper
   lib/stats.ts           calculations: hours per day, streaks, heatmap levels
@@ -63,7 +73,7 @@ src/
   lib/lang.ts            current UI language (plain TypeScript, no React)
   i18n/                  UI strings: ru.ts, en.ts + useT() hook and language switching
   components/            UI components, timer, goals
-  pages/                 screens: Today, Activity, Form, Statistics, Settings
+  pages/                 screens: Today, Activity, Form, Scopes, Statistics, Settings
 public/
   manifest.webmanifest   PWA manifest
   sw.js                  service worker (offline support)
@@ -78,5 +88,7 @@ Key design decisions:
 - Sessions shorter than 30 seconds are not saved (accidental taps).
 - A streak doesn't break while today's minimum isn't met yet: it is counted from yesterday until the day is over.
 - **Translations are plain objects.** `i18n/ru.ts` defines the shape and `i18n/en.ts` must match it, so TypeScript reports any missing or extra string. Strings that need values are functions, e.g. `confirmDeleteGoal: (title) => ...`. To add a language, add a dictionary, register it in `i18n/index.ts` and `lib/lang.ts`, and add its date/plural rules in `lib/time.ts`.
+- **A scope stores its history of states**, not just the latest one (`Scope.updates`; the last entry is the current state).
+- The IndexedDB schema is at version 2 (version 2 added the `scopes` store); existing data is kept on upgrade. Backups are written as version 2, and version 1 backups (without scopes) still import.
 - The chosen language is stored in `localStorage` on the device; it is not part of the JSON backup.
 - `lib/` and `types.ts` are plain TypeScript with no React, so they can be reused in a future React Native + Expo version.

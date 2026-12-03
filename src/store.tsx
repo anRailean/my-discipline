@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { Activity, AppData, ExportFile, Goal, Session } from './types';
+import type { Activity, AppData, ExportFile, Goal, Scope, Session } from './types';
 import { db, uid } from './lib/db';
 import { dayKey, parseDayKey } from './lib/time';
 import { tr, useT } from './i18n';
@@ -19,6 +19,8 @@ interface Store {
   deleteSession(id: string): void;
   saveGoal(g: Goal): void;
   deleteGoal(id: string): void;
+  saveScope(s: Scope): void;
+  deleteScope(id: string): void;
   exportData(): ExportFile;
   importData(file: unknown): void;
 }
@@ -100,6 +102,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const goalIds = d.goals.filter((g) => g.activityId === id).map((g) => g.id);
       const timerHere = d.activeTimer?.activityId === id;
       commit({
+        ...d,
         activities: d.activities.filter((a) => a.id !== id),
         sessions: d.sessions.filter((s) => s.activityId !== id),
         goals: d.goals.filter((g) => g.activityId !== id),
@@ -177,9 +180,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       db.remove('goals', [id]).catch(report);
     },
 
+    saveScope(s) {
+      const d = cur();
+      const exists = d.scopes.some((x) => x.id === s.id);
+      commit({ ...d, scopes: exists ? d.scopes.map((x) => (x.id === s.id ? s : x)) : [...d.scopes, s] });
+      db.put('scopes', s).catch(report);
+    },
+
+    deleteScope(id) {
+      const d = cur();
+      commit({ ...d, scopes: d.scopes.filter((s) => s.id !== id) });
+      db.remove('scopes', [id]).catch(report);
+    },
+
     exportData() {
-      const { activities, sessions, goals } = cur();
-      return { app: 'level-up', version: 1, exportedAt: Date.now(), data: { activities, sessions, goals } };
+      const { activities, sessions, goals, scopes } = cur();
+      return { app: 'level-up', version: 2, exportedAt: Date.now(), data: { activities, sessions, goals, scopes } };
     },
 
     importData(file) {
@@ -190,12 +206,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         f.data &&
         Array.isArray(f.data.activities) &&
         Array.isArray(f.data.sessions) &&
-        Array.isArray(f.data.goals);
+        Array.isArray(f.data.goals) &&
+        // version 1 backups have no scopes
+        (f.data.scopes === undefined || Array.isArray(f.data.scopes));
       if (!ok) throw new Error(tr().notBackupFile);
       const next: AppData = {
         activities: [...f.data!.activities].sort((a, b) => a.createdAt - b.createdAt),
         sessions: [...f.data!.sessions].sort((a, b) => a.start - b.start),
         goals: [...f.data!.goals],
+        scopes: [...(f.data!.scopes ?? [])].sort((a, b) => a.createdAt - b.createdAt),
         activeTimer: null,
       };
       commit(next);

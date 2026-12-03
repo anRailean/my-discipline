@@ -1,10 +1,11 @@
-import type { ActiveTimer, Activity, AppData, Goal, Session } from '../types';
+import type { ActiveTimer, Activity, AppData, Goal, Scope, Session } from '../types';
 
 // Обёртка над IndexedDB без зависимостей.
 const DB_NAME = 'level-up';
-const DB_VERSION = 1;
+// v2: added the scopes store
+const DB_VERSION = 2;
 
-type EntityStore = 'activities' | 'sessions' | 'goals';
+type EntityStore = 'activities' | 'sessions' | 'goals' | 'scopes';
 type StoreName = EntityStore | 'meta';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -15,7 +16,7 @@ function openDb(): Promise<IDBDatabase> {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = () => {
         const db = req.result;
-        for (const name of ['activities', 'sessions', 'goals'] as const) {
+        for (const name of ['activities', 'sessions', 'goals', 'scopes'] as const) {
           if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
         }
         if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
@@ -58,19 +59,21 @@ async function getMeta<T>(key: string): Promise<T | undefined> {
 
 export const db = {
   async loadAll(): Promise<AppData> {
-    const [activities, sessions, goals, activeTimer] = await Promise.all([
+    const [activities, sessions, goals, scopes, activeTimer] = await Promise.all([
       getAll<Activity>('activities'),
       getAll<Session>('sessions'),
       getAll<Goal>('goals'),
+      getAll<Scope>('scopes'),
       getMeta<ActiveTimer>('activeTimer'),
     ]);
     activities.sort((a, b) => a.createdAt - b.createdAt);
     sessions.sort((a, b) => a.start - b.start);
     goals.sort((a, b) => a.createdAt - b.createdAt);
-    return { activities, sessions, goals, activeTimer: activeTimer ?? null };
+    scopes.sort((a, b) => a.createdAt - b.createdAt);
+    return { activities, sessions, goals, scopes, activeTimer: activeTimer ?? null };
   },
 
-  put(store: EntityStore, value: Activity | Session | Goal) {
+  put(store: EntityStore, value: Activity | Session | Goal | Scope) {
     return write([store], (tx) => tx.objectStore(store).put(value));
   },
 
@@ -98,17 +101,19 @@ export const db = {
   },
 
   replaceAll(data: AppData) {
-    return write(['activities', 'sessions', 'goals', 'meta'], (tx) => {
+    return write(['activities', 'sessions', 'goals', 'scopes', 'meta'], (tx) => {
       const stores = {
         activities: tx.objectStore('activities'),
         sessions: tx.objectStore('sessions'),
         goals: tx.objectStore('goals'),
+        scopes: tx.objectStore('scopes'),
       };
       for (const os of Object.values(stores)) os.clear();
       tx.objectStore('meta').delete('activeTimer');
       data.activities.forEach((a) => stores.activities.put(a));
       data.sessions.forEach((s) => stores.sessions.put(s));
       data.goals.forEach((g) => stores.goals.put(g));
+      data.scopes.forEach((s) => stores.scopes.put(s));
       if (data.activeTimer) tx.objectStore('meta').put(data.activeTimer, 'activeTimer');
     });
   },

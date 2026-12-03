@@ -964,3 +964,33 @@ input:focus {
   filter: none;
   opacity: 1;
 }
+
+/* ---------- year scopes ---------- */
+
+.scope-states {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.scope-state {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.scope-state b {
+  font-size: 17px;
+}
+
+.scope-target {
+  color: var(--gold);
+}
+
+.scope-arrow {
+  color: var(--muted);
+  font-size: 18px;
+}

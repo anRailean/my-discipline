@@ -103,6 +103,32 @@ export const en: Dict = {
   archivedShort: 'archived',
   allTime: (dur) => `All time: ${dur}`,
 
+  // Year scopes
+  scopes: 'Scopes',
+  addScope: 'Add scope',
+  newScope: (year) => `New scope for ${year}`,
+  editScope: 'Edit scope',
+  scopeNamePlaceholder: 'Vocal range',
+  scopeTargetLabel: 'Scope: what I want to reach',
+  scopeTargetPlaceholder: 'C (2nd octave)',
+  currentStateLabel: 'Current state: what I have now',
+  currentStatePlaceholder: 'A (1st octave)',
+  now: 'Now',
+  scopeLabel: 'Scope',
+  update: 'Update',
+  updateState: 'Update current state',
+  daysLeft: (d) => `${d} left until the end of the year`,
+  scopesEmptyTitle: (year) => `What do you want to reach by the end of ${year}?`,
+  scopesEmptyText:
+    'Add a scope and where you are now. For example, "Vocal range: now A (1st octave), scope C (2nd octave)". Update the current state during the year.',
+  markAchieved: '🏆 Achieved',
+  achievedOn: (date) => `🏆 Achieved ${date}`,
+  achievedScopes: (n) => `🏆 Achieved (${n})`,
+  startLabel: 'start',
+  confirmDeleteScope: (name) => `Delete the scope "${name}" and its history?`,
+  confirmDeleteUpdate: (state) => `Delete the entry "${state}"?`,
+  scopesCount: 'Scopes',
+
   // Settings
   language: 'Language',
   backup: 'Backup',

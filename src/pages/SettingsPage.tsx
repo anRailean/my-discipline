@@ -50,7 +50,7 @@ export function SettingsPage() {
     }
   };
 
-  const { activities, sessions, goals } = store.data;
+  const { activities, sessions, goals, scopes } = store.data;
 
   return (
     <div className="page">
@@ -116,6 +116,10 @@ export function SettingsPage() {
           <div className="row-between">
             <span>{t.goalsCount}</span>
             <b>{goals.length}</b>
+          </div>
+          <div className="row-between">
+            <span>{t.scopesCount}</span>
+            <b>{scopes.length}</b>
           </div>
           <div className="row-between">
             <span>{t.persistentStorage}</span>

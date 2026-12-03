@@ -103,6 +103,32 @@ export const ru = {
   archivedShort: 'архив',
   allTime: (dur: string) => `За всё время: ${dur}`,
 
+  // Year scopes
+  scopes: 'Цели года',
+  addScope: 'Добавить цель',
+  newScope: (year: number) => `Новая цель на ${year}`,
+  editScope: 'Изменить цель',
+  scopeNamePlaceholder: 'Вокальный диапазон',
+  scopeTargetLabel: 'Цель — чего хочу достичь',
+  scopeTargetPlaceholder: 'До второй октавы',
+  currentStateLabel: 'Сейчас — что есть на данный момент',
+  currentStatePlaceholder: 'Ля первой октавы',
+  now: 'Сейчас',
+  scopeLabel: 'Цель',
+  update: 'Обновить',
+  updateState: 'Обновить текущее состояние',
+  daysLeft: (d: string) => `До конца года: ${d}`,
+  scopesEmptyTitle: (year: number) => `Чего хочешь достичь к концу ${year}?`,
+  scopesEmptyText:
+    'Добавь цель и где ты сейчас. Например, «Вокальный диапазон: сейчас ля первой октавы, цель — до второй». В течение года обновляй текущее состояние.',
+  markAchieved: '🏆 Достигнуто',
+  achievedOn: (date: string) => `🏆 Достигнуто ${date}`,
+  achievedScopes: (n: number) => `🏆 Достигнутые (${n})`,
+  startLabel: 'старт',
+  confirmDeleteScope: (name: string) => `Удалить цель «${name}» вместе с историей?`,
+  confirmDeleteUpdate: (state: string) => `Удалить запись «${state}»?`,
+  scopesCount: 'Целей года',
+
   // Settings
   language: 'Язык',
   backup: 'Бэкап',

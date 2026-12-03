@@ -4,16 +4,18 @@ import { ActivityPage } from './pages/ActivityPage';
 import { ActivityForm } from './pages/ActivityForm';
 import { StatsPage } from './pages/StatsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { ScopesPage } from './pages/ScopesPage';
 import { useT } from './i18n';
 
 export type Screen =
   | { name: 'home' }
+  | { name: 'scopes' }
   | { name: 'stats' }
   | { name: 'settings' }
   | { name: 'activity'; id: string }
   | { name: 'edit'; id?: string };
 
-type Tab = 'home' | 'stats' | 'settings';
+type Tab = 'home' | 'scopes' | 'stats' | 'settings';
 
 export interface Nav {
   push(s: Screen): void;
@@ -47,6 +49,7 @@ export function App() {
     <div className="app">
       <main key={key}>
         {screen.name === 'home' && <Home nav={nav} />}
+        {screen.name === 'scopes' && <ScopesPage />}
         {screen.name === 'stats' && <StatsPage nav={nav} />}
         {screen.name === 'settings' && <SettingsPage />}
         {screen.name === 'activity' && <ActivityPage id={screen.id} nav={nav} />}
@@ -58,6 +61,7 @@ export function App() {
           {(
             [
               ['home', '⚔️', t.today],
+              ['scopes', '🎯', t.scopes],
               ['stats', '📊', t.stats],
               ['settings', '⚙️', t.settings],
             ] as const
