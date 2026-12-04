@@ -55,25 +55,25 @@ export function ScopesPage() {
       ) : (
         <div className="list">
           {active.map((s) => (
-            <ScopeCard key={s.id} scope={s} />
+            <ScopeCard key={s.id} scope={s} onSaved={setYear} />
           ))}
           {achieved.length > 0 && (
             <>
               <button className="text-btn" onClick={() => setShowAchieved(!showAchieved)}>
                 {t.achievedScopes(achieved.length)} {showAchieved ? '▴' : '▾'}
               </button>
-              {showAchieved && achieved.map((s) => <ScopeCard key={s.id} scope={s} />)}
+              {showAchieved && achieved.map((s) => <ScopeCard key={s.id} scope={s} onSaved={setYear} />)}
             </>
           )}
         </div>
       )}
 
-      {creating && <ScopeFormModal year={year} onClose={() => setCreating(false)} />}
+      {creating && <ScopeFormModal year={year} onSaved={setYear} onClose={() => setCreating(false)} />}
     </div>
   );
 }
 
-function ScopeCard({ scope }: { scope: Scope }) {
+function ScopeCard({ scope, onSaved }: { scope: Scope; onSaved(year: number): void }) {
   const t = useT();
   const { saveScope, deleteScope } = useStore();
   const [open, setOpen] = useState(false);
@@ -161,7 +161,9 @@ function ScopeCard({ scope }: { scope: Scope }) {
       )}
 
       {updating && <UpdateModal scope={scope} onClose={() => setUpdating(false)} />}
-      {editing && <ScopeFormModal year={scope.year} scope={scope} onClose={() => setEditing(false)} />}
+      {editing && (
+        <ScopeFormModal year={scope.year} scope={scope} onSaved={onSaved} onClose={() => setEditing(false)} />
+      )}
     </div>
   );
 }
@@ -202,20 +204,30 @@ function UpdateModal({ scope, onClose }: { scope: Scope; onClose(): void }) {
   );
 }
 
-/** Create a scope (with its starting state) or edit its name, emoji and target */
-function ScopeFormModal({ year, scope, onClose }: { year: number; scope?: Scope; onClose(): void }) {
+const MIN_YEAR = 2000;
+const MAX_YEAR = 2100;
+
+/** Create a scope (with its starting state) or edit its name, emoji, target and year */
+function ScopeFormModal(props: { year: number; scope?: Scope; onSaved(year: number): void; onClose(): void }) {
+  const { scope, onSaved, onClose } = props;
   const t = useT();
   const { saveScope } = useStore();
   const [name, setName] = useState(scope?.name ?? '');
   const [emoji, setEmoji] = useState(scope?.emoji ?? EMOJIS[0]);
   const [target, setTarget] = useState(scope?.target ?? '');
   const [current, setCurrent] = useState('');
-  const valid = name.trim().length > 0 && target.trim().length > 0;
+  const [yearText, setYearText] = useState(String(props.year));
+
+  const thisYear = new Date().getFullYear();
+  const quickYears = [thisYear, thisYear + 1, thisYear + 2];
+  const year = Number(yearText);
+  const yearValid = Number.isInteger(year) && year >= MIN_YEAR && year <= MAX_YEAR;
+  const valid = name.trim().length > 0 && target.trim().length > 0 && yearValid;
 
   const save = () => {
     if (!valid) return;
     if (scope) {
-      saveScope({ ...scope, name: name.trim(), emoji, target: target.trim() });
+      saveScope({ ...scope, name: name.trim(), emoji, target: target.trim(), year });
     } else {
       const now = Date.now();
       const state = current.trim();
@@ -229,11 +241,12 @@ function ScopeFormModal({ year, scope, onClose }: { year: number; scope?: Scope;
         createdAt: now,
       });
     }
+    onSaved(year);
     onClose();
   };
 
   return (
-    <Modal open title={scope ? t.editScope : t.newScope(year)} onClose={onClose}>
+    <Modal open title={scope ? t.editScope : t.newScope} onClose={onClose}>
       <div className="emoji-grid">
         {EMOJIS.map((e) => (
           <button key={e} className={'emoji-opt' + (emoji === e ? ' active' : '')} onClick={() => setEmoji(e)}>
@@ -255,6 +268,22 @@ function ScopeFormModal({ year, scope, onClose }: { year: number; scope?: Scope;
           <input placeholder={t.currentStatePlaceholder} value={current} onChange={(e) => setCurrent(e.target.value)} />
         </label>
       )}
+      <label className="field">
+        <span>{t.yearLabel}</span>
+        <input
+          inputMode="numeric"
+          maxLength={4}
+          value={yearText}
+          onChange={(e) => setYearText(e.target.value.replace(/\D/g, ''))}
+        />
+      </label>
+      <div className="chips">
+        {quickYears.map((y) => (
+          <button key={y} className={'chip' + (year === y ? ' active' : '')} onClick={() => setYearText(String(y))}>
+            {y}
+          </button>
+        ))}
+      </div>
       <div className="sheet-actions">
         <button className="btn primary" disabled={!valid} onClick={save}>
           {scope ? t.save : t.add}

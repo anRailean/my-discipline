@@ -57,9 +57,10 @@ The 🎯 **Scopes** tab holds what you want to reach by the end of a year. Each 
 
 - a **name**, e.g. "Vocal range" or "Digital piano";
 - the **scope** itself, the final target, e.g. "C (2nd octave)" or "Buy it";
-- the **current state**, free text you update during the year, e.g. "A (1st octave)" → "B (1st octave)", or "10$ / 1000$" → "250$ / 1000$".
+- the **current state**, free text you update during the year, e.g. "A (1st octave)" → "B (1st octave)", or "10$ / 1000$" → "250$ / 1000$";
+- the **year** it should be reached by (the end of that year). It defaults to the year you are viewing and can be changed later, e.g. to move an unfinished scope to next year.
 
-Every update is kept with its date, so expanding a scope shows how you got there. When you reach it, mark it **Achieved**. Scopes belong to a year: the tab shows the current season and the next year, so you can plan ahead.
+Every update is kept with its date, so expanding a scope shows how you got there. When you reach it, mark it **Achieved**. The tab shows the current season, the next year, and any other year that has scopes.
 
 ## How it works
 
