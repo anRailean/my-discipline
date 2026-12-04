@@ -10,6 +10,7 @@ import {
   formatDuration,
   formatHours,
   formatTime,
+  parseDayKey,
   startOfDay,
 } from '../lib/time';
 import { colorVar, Heatmap, Modal, ProgressBar, TopBar } from '../components/ui';
@@ -17,6 +18,7 @@ import { useTimerControls } from '../components/useTimerControls';
 import { GoalsSection } from '../components/GoalsSection';
 import type { Nav } from '../App';
 import { useT } from '../i18n';
+import type { Session } from '../types';
 
 export function ActivityPage({ id, nav }: { id: string; nav: Nav }) {
   const t = useT();
@@ -26,6 +28,7 @@ export function ActivityPage({ id, nav }: { id: string; nav: Nav }) {
   const now = useNow(data.activeTimer?.activityId === id);
   const [manualOpen, setManualOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [editing, setEditing] = useState<Session | null>(null);
 
   const a = data.activities.find((x) => x.id === id);
   if (!a) {
@@ -145,6 +148,9 @@ export function ActivityPage({ id, nav }: { id: string; nav: Nav }) {
                 </div>
                 <div className="history-right">
                   <b>{formatDuration(s.durationSec)}</b>
+                  <button className="icon-btn small" aria-label={t.editSession} onClick={() => setEditing(s)}>
+                    ✎
+                  </button>
                   <button
                     className="icon-btn small"
                     aria-label={t.delete}
@@ -172,6 +178,7 @@ export function ActivityPage({ id, nav }: { id: string; nav: Nav }) {
         onClose={() => setManualOpen(false)}
         onSave={(date, minutes) => store.addManualSession(id, date, minutes)}
       />
+      {editing && <EditSessionModal session={editing} onClose={() => setEditing(null)} />}
       {timer.modal}
     </div>
   );
@@ -223,6 +230,72 @@ function ManualSessionModal(props: { open: boolean; onClose(): void; onSave(date
           {t.add}
         </button>
         <button className="btn ghost" onClick={props.onClose}>
+          {t.cancel}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+/** Change the date, start time or duration of a recorded session */
+function EditSessionModal({ session, onClose }: { session: Session; onClose(): void }) {
+  const t = useT();
+  const { updateSession } = useStore();
+  const initialMinutes = String(Math.round(session.durationSec / 60));
+  const [minutes, setMinutes] = useState(initialMinutes);
+  const [date, setDate] = useState(dayKey(session.start));
+  const [time, setTime] = useState(formatTime(session.start));
+
+  const mins = Number(minutes.replace(',', '.'));
+  // untouched minutes keep the exact recorded seconds
+  const durationSec = minutes === initialMinutes ? session.durationSec : Math.round(mins * 60);
+  const [h, m] = time.split(':').map(Number);
+  const start = date ? parseDayKey(date).setHours(h || 0, m || 0, 0, 0) : NaN;
+  const original = new Date(session.start);
+  // manual entries have no real start time: keep their time of day, change only the date
+  const startTs = session.manual
+    ? date
+      ? parseDayKey(date).setHours(original.getHours(), original.getMinutes(), original.getSeconds(), 0)
+      : NaN
+    : start;
+  const inFuture = startTs > Date.now();
+  const valid = mins > 0 && mins <= 24 * 60 && Number.isFinite(startTs) && !inFuture;
+
+  const save = () => {
+    if (!valid) return;
+    updateSession({ ...session, start: startTs, end: startTs + durationSec * 1000, durationSec });
+    onClose();
+  };
+
+  return (
+    <Modal open title={t.editSession} onClose={onClose}>
+      <label className="field">
+        <span>{t.minutes}</span>
+        <input inputMode="decimal" value={minutes} onChange={(e) => setMinutes(e.target.value)} />
+      </label>
+      <div className="chips">
+        {[10, 15, 20, 30, 45, 60].map((v) => (
+          <button key={v} className={'chip' + (mins === v ? ' active' : '')} onClick={() => setMinutes(String(v))}>
+            {v}
+          </button>
+        ))}
+      </div>
+      <label className="field">
+        <span>{t.date}</span>
+        <input type="date" value={date} max={dayKey(Date.now())} onChange={(e) => setDate(e.target.value)} />
+      </label>
+      {!session.manual && (
+        <label className="field">
+          <span>{t.startTime}</span>
+          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        </label>
+      )}
+      {inFuture && <p className="muted small">{t.sessionInFuture}</p>}
+      <div className="sheet-actions">
+        <button className="btn primary" disabled={!valid} onClick={save}>
+          {t.save}
+        </button>
+        <button className="btn ghost" onClick={onClose}>
           {t.cancel}
         </button>
       </div>

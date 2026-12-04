@@ -17,6 +17,8 @@ interface Store {
   cancelTimer(): void;
   addManualSession(activityId: string, date: string, minutes: number): void;
   deleteSession(id: string): void;
+  /** Replace a session after its date, start time or duration was edited */
+  updateSession(s: Session): void;
   saveGoal(g: Goal): void;
   deleteGoal(id: string): void;
   saveScope(s: Scope): void;
@@ -165,6 +167,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const d = cur();
       commit({ ...d, sessions: d.sessions.filter((s) => s.id !== id) });
       db.remove('sessions', [id]).catch(report);
+    },
+
+    updateSession(s) {
+      const d = cur();
+      commit({ ...d, sessions: d.sessions.map((x) => (x.id === s.id ? s : x)).sort((a, b) => a.start - b.start) });
+      db.put('sessions', s).catch(report);
     },
 
     saveGoal(g) {

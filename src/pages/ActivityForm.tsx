@@ -4,6 +4,7 @@ import { uid } from '../lib/db';
 import { TopBar } from '../components/ui';
 import type { Nav } from '../App';
 import { useT } from '../i18n';
+import { firstGrapheme, lastGrapheme } from '../lib/text';
 
 const EMOJIS = ['🎹', '🎸', '🎤', '📚', '🇬🇧', '💻', '🏋️', '🏃', '🧘', '✍️', '🎨', '🧠', '♟️', '🚛', '🎮', '🌱'];
 const COLORS = ['#f2c14e', '#ff7a59', '#ff5d8f', '#b583ff', '#5b8cff', '#36c5f0', '#2ed3a5', '#8bd450'];
@@ -15,7 +16,7 @@ export function ActivityForm({ id, nav }: { id?: string; nav: Nav }) {
   const existing = id ? data.activities.find((a) => a.id === id) : undefined;
 
   const [name, setName] = useState(existing?.name ?? '');
-  const [emoji, setEmoji] = useState(existing?.emoji ?? EMOJIS[0]);
+  const [emoji, setEmoji] = useState(existing ? firstGrapheme(existing.emoji) : EMOJIS[0]);
   const [color, setColor] = useState(existing?.color ?? COLORS[data.activities.length % COLORS.length]);
   const [minutes, setMinutes] = useState(String(existing?.dailyMinMinutes ?? 20));
 
@@ -27,7 +28,7 @@ export function ActivityForm({ id, nav }: { id?: string; nav: Nav }) {
     saveActivity({
       id: existing?.id ?? uid(),
       name: name.trim(),
-      emoji: emoji.trim() || '⭐',
+      emoji: firstGrapheme(emoji) || '⭐',
       color,
       dailyMinMinutes: Math.round(mins),
       createdAt: existing?.createdAt ?? Date.now(),
@@ -63,7 +64,7 @@ export function ActivityForm({ id, nav }: { id?: string; nav: Nav }) {
               className="emoji-custom"
               placeholder={t.customEmoji}
               value={EMOJIS.includes(emoji) ? '' : emoji}
-              onChange={(e) => setEmoji(e.target.value.slice(0, 8))}
+              onChange={(e) => setEmoji(lastGrapheme(e.target.value))}
             />
           </div>
         </div>

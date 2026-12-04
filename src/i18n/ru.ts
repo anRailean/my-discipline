@@ -63,6 +63,9 @@ export const ru = {
   confirmDeleteSession: (dur: string, date: string) => `Удалить сессию ${dur} от ${date}?`,
   showAll: (n: number) => `Показать все (${n})`,
   addTime: 'Добавить время',
+  editSession: 'Изменить сессию',
+  startTime: 'Время начала',
+  sessionInFuture: 'Сессия не может начинаться в будущем.',
 
   // Goals
   goals: 'Цели',

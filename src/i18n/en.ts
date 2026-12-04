@@ -63,6 +63,9 @@ export const en: Dict = {
   confirmDeleteSession: (dur, date) => `Delete the ${dur} session from ${date}?`,
   showAll: (n) => `Show all (${n})`,
   addTime: 'Add time',
+  editSession: 'Edit session',
+  startTime: 'Start time',
+  sessionInFuture: 'The session cannot start in the future.',
 
   // Goals
   goals: 'Goals',

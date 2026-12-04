@@ -87,6 +87,8 @@ Key design decisions:
 - **The timer stores its start time** (`activeTimer.startedAt`) instead of ticking. You can minimize or close the app and the time will still be counted correctly.
 - If the timer ran for more than 2 hours, the app asks when you stop it whether you forgot to turn it off, and lets you correct the duration.
 - Sessions shorter than 30 seconds are not saved (accidental taps).
+- Any session in the history can be edited (✎): its date, start time and duration. Manual entries have no real start time, so only their date and duration change.
+- An activity's icon is a single emoji: typing a new one in the custom field replaces the old one.
 - A streak doesn't break while today's minimum isn't met yet: it is counted from yesterday until the day is over.
 - **Translations are plain objects.** `i18n/ru.ts` defines the shape and `i18n/en.ts` must match it, so TypeScript reports any missing or extra string. Strings that need values are functions, e.g. `confirmDeleteGoal: (title) => ...`. To add a language, add a dictionary, register it in `i18n/index.ts` and `lib/lang.ts`, and add its date/plural rules in `lib/time.ts`.
 - **A scope stores its history of states**, not just the latest one (`Scope.updates`; the last entry is the current state).
